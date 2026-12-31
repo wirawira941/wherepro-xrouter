@@ -19,6 +19,14 @@ jobs:
           ref: main
           path: src
 
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          path: patchrepo
+
+      - name: Apply Passenger-safe OAuth callback patch
+        run: cp patchrepo/patches/custom-server.js src/custom-server.js
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
