@@ -25,7 +25,11 @@ jobs:
           path: patchrepo
 
       - name: Apply Passenger-safe OAuth callback patch
-        run: cp patchrepo/patches/custom-server.js src/custom-server.js
+        run: |
+          cp patchrepo/patches/custom-server.js src/custom-server.js
+          cp patchrepo/patches/agentasticProxy.js src/src/lib/oauth/utils/agentasticProxy.js
+          cp patchrepo/patches/alysisProxy.js src/src/lib/oauth/utils/alysisProxy.js
+          cp patchrepo/patches/server.js src/src/lib/oauth/utils/server.js
 
       - uses: actions/setup-node@v4
         with:
