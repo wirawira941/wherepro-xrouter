@@ -1,0 +1,56 @@
+name: Build WherePro XRouter
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: johsua092-ui/xrouter
+          ref: main
+          path: src
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build
+        working-directory: src
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+
+      - name: Assemble standalone deployment bundle
+        working-directory: src
+        run: |
+          set -e
+          rm -rf ../deploy && mkdir -p ../deploy/.next ../deploy/node_modules ../deploy/src
+          cp -a public ../deploy/public
+          cp -a .next/static ../deploy/.next/static
+          cp -a .next/standalone/. ../deploy/
+          cp -a custom-server.js ../deploy/custom-server.js
+          cp -a open-sse ../deploy/open-sse
+          cp -a src/mitm ../deploy/src/mitm
+          cp -a scripts ../deploy/scripts
+          for d in jose uuid bcryptjs node-forge next sql.js node-machine-id; do
+            if [ -d node_modules/$d ]; then mkdir -p ../deploy/node_modules/$d && cp -a node_modules/$d/. ../deploy/node_modules/$d/; fi
+          done
+          tar -czf ../wherepro-xrouter-linux-x64.tar.gz -C ../deploy .
+          ls -lh ../wherepro-xrouter-linux-x64.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wherepro-xrouter-linux-x64
+          path: wherepro-xrouter-linux-x64.tar.gz
+          retention-days: 7
